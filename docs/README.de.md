@@ -2,19 +2,19 @@
 
 **Eigene VMESH-Blöcke mit dem eigenen Computer und eigener VargaMesh-Node finden.** Kein BTC-Full-Node, keine BTC-Auszahlung, kein zentraler Mining-Account.
 
-> **Entwickler-Vorschau v0.3.1:** Die lokalen Tests sind erfolgreich. Ein echter Mainnet-Blockfund mit einem ASIC wurde für diese Version noch nicht nachgewiesen.
+> **Quellstand v0.3.2 (Entwickler-Vorschau):** Aktualisierte Core-Prüfsummen für v0.3.3, RPC-Ausfall-Wiederherstellung, eindeutige Jobs und ein isolierter nativer Test mit modifizierter Low-PoW-Regtest-Node. Das ist kein Mainnet-Nachweis. Ein echter Mainnet-Blockfund mit einem ASIC wurde für diese Version noch nicht nachgewiesen.
 
 ## Linux Docker Compose – VMESH-Node direkt enthalten
 
-**Neu in v0.3.0:** `bash start-docker.sh` erstellt ein Docker-Image mit dem offiziellen, SHA-256-verifizierten VMESH-Core v0.2.0 und startet die eigene VMESH-Mainnet-Node, SOLO-Stratum und das Dashboard zusammen. Die Blockchain verbleibt in Docker-Volumes. Optionaler LAN-Zugang für Bitaxe und Nginx Proxy Manager (NPM) für ein authentifiziertes HTTPS-Dashboard sind dokumentiert. Es ist **kein Bitcoin-Core** und **kein Node.js/npm** notwendig.
+**Docker (Quellstand v0.3.2):** `bash start-docker.sh` erstellt ein Docker-Image mit dem offiziellen, SHA-256-verifizierten VMESH-Core v0.3.3 und startet die eigene VMESH-Mainnet-Node, SOLO-Stratum und das Dashboard zusammen. Die Blockchain verbleibt in Docker-Volumes. Optionaler LAN-Zugang für Bitaxe und Nginx Proxy Manager (NPM) für ein authentifiziertes HTTPS-Dashboard sind dokumentiert. Es ist **kein Bitcoin-Core** und **kein Node.js/npm** notwendig.
 
 **[Vollständige Docker-/Linux-/NPM-Installationsanleitung](DOCKER.de.md)**
 
 ## Windows: VMESH-Node und SOLO-Pool mit einem Klick
 
-1. Beim [offiziellen GitHub Release v0.3.1](https://github.com/ati1993de/vargamesh-minipool/releases/tag/v0.3.1) die Datei **VargaMesh-MiniPool-Windows-x64.zip** herunterladen, vollständig entpacken und **VargaMesh-MiniPool.exe** starten. Dort gibt es auch eine **SHA-256-Prüfsumme** und den Quellcode. Für neuere Entwickler-Versionen alternativ [GitHub Actions](https://github.com/ati1993de/vargamesh-minipool/actions/workflows/windows.yml) verwenden. Bei der Release-EXE ist kein Python erforderlich.
+1. Beim [offiziellen GitHub Releases](https://github.com/ati1993de/vargamesh-minipool/releases) (Versionshinweise beachten; v0.3.1 nutzt Core v0.2.0) die Datei **VargaMesh-MiniPool-Windows-x64.zip** herunterladen, vollständig entpacken und **VargaMesh-MiniPool.exe** starten. Dort gibt es auch eine **SHA-256-Prüfsumme** und den Quellcode. Für neuere Entwickler-Versionen alternativ [GitHub Actions](https://github.com/ati1993de/vargamesh-minipool/actions/workflows/windows.yml) verwenden. Bei der Release-EXE ist kein Python erforderlich.
 2. Auf **ONE CLICK: Install VMESH Node & Start Pool** klicken.
-3. MiniPool lädt den **offiziellen VargaMesh Core v0.2.0** und überprüft die fest eingebauten SHA-256-Prüfsummen für Manifest und Core-Archiv. Die Node wird in einem separaten Benutzerordner installiert. **Kein Bitcoin-Core erforderlich.**
+3. MiniPool lädt den **offiziellen VargaMesh Core v0.3.3** und überprüft die fest eingebauten SHA-256-Prüfsummen für Manifest und Core-Archiv. Die Node wird in einem separaten Benutzerordner installiert. Bereits gewählte Core-Binaries werden nicht automatisch ersetzt. Vor einem Update eigene Node beenden, Blockchain-Verzeichnis behalten und Binary-Auswahl leeren oder Core v0.3.3 manuell auswählen. **Kein Bitcoin-Core erforderlich.**
 4. Die eigene VMESH-Mainnet-Node startet und synchronisiert. Den Fortschritt zeigt die Oberfläche an. **Erst nach vollständiger Synchronisierung startet der VMESH-SOLO-Stratum-Server automatisch.**
 5. Die **öffentliche vm1... Wallet-Adresse** eingeben und **Copy Bitaxe settings** klicken. Diese Verbindungsdaten in den Bitaxe oder anderen ASIC eintragen. Keine Seed-Phrase oder Private Keys erforderlich.
 
@@ -30,7 +30,7 @@
 
 ## Download überprüfen
 
-Beim [GitHub Release v0.2.3](https://github.com/ati1993de/vargamesh-minipool/releases/tag/v0.2.3) sowohl `VargaMesh-MiniPool-Windows-x64.zip` als auch `SHA256SUMS-MiniPool-Windows` herunterladen. Unter PowerShell mit `Get-FileHash -Algorithm SHA256 .\VargaMesh-MiniPool-Windows-x64.zip` den SHA-256-Wert ermitteln und mit der Prüfsummen-Datei vergleichen. Der offizielle VMESH-Node wird **separat und erst nach Nutzerklick** heruntergeladen und mit fest hinterlegten Prüfsummen geprüft.
+Beim [passenden GitHub Release](https://github.com/ati1993de/vargamesh-minipool/releases) sowohl `VargaMesh-MiniPool-Windows-x64.zip` als auch `SHA256SUMS-MiniPool-Windows` herunterladen. Unter PowerShell mit `Get-FileHash -Algorithm SHA256 .\VargaMesh-MiniPool-Windows-x64.zip` den SHA-256-Wert ermitteln und mit der Prüfsummen-Datei vergleichen. Der offizielle VMESH-Node wird **separat und erst nach Nutzerklick** heruntergeladen und mit fest hinterlegten Prüfsummen geprüft.
 
 ## Warum funktioniert das ohne Bitcoin-Node?
 
@@ -61,6 +61,11 @@ Erscheint beim Bitaxe **„Version rolling not supported (100 %)“**, verwende 
 Steht dort **„Using fallback pool“**, läuft der Miner nicht über den gewünschten Primary-Pool. Unter **Pool Settings** den **Primary Pool** auf den Windows-PC mit MiniPool setzen: Host beispielsweise `192.168.178.55`, Port `3938`, Stratum V1, Username `vm1DEINE_GUELTIGE_ADRESSE.bitaxe01`, Password `x`. Fallback separat überprüfen oder deaktivieren. Die beiden Meldungen können gleichzeitig auftreten, sind aber unterschiedliche Ursachen.
 
 Mit ca. 477 GH/s und Schwierigkeit 1024 kommen Shares im Mittel ungefähr alle 9 Sekunden; tatsächliche Abstände schwanken. Die Anzahl gefundener VMESH-Blöcke bleibt zufallsabhängig.
+
+## Alternative Hosted Pools
+
+- [MiningHashPool VMESH SOLO](https://mininghashpool.com/pool/vmesh/) ist ein separater öffentlicher Pool, falls du keine eigene Node betreiben möchtest. [Verbindungsanleitung](https://mininghashpool.com/de/verbinden/). Separate Poolregeln; kein automatischer Wechsel aus MiniPool.
+- [MergedSOLO BTC+VMESH](https://mergedsolo.vargamesh.com/) ist ein anderer Dienst für zwei Blockchains. MiniPool minet ausschließlich VMESH.
 
 ## Sicherheit
 

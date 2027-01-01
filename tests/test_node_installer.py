@@ -52,11 +52,15 @@ class CoreInstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with mock.patch.object(installer,'_supported_windows',return_value=True), \
                  mock.patch.object(installer,'CORE_ARCHIVE_SHA256',digest), \
+                 mock.patch.object(installer,'CORE_EXECUTABLE_SHA256',hashlib.sha256(b'fake official fixture').hexdigest()), \
                  mock.patch.object(installer,'SHA256SUMS_SHA256',hashlib.sha256(manifest).hexdigest()), \
                  mock.patch.object(installer,'_download',side_effect=fake_download):
                 result=installer.install_windows_core(Path(folder)/'core')
                 self.assertEqual(result.read_bytes(),b'fake official fixture')
                 self.assertEqual(installer.install_windows_core(Path(folder)/'core'),result)
+                result.write_bytes(b'changed after install')
+                with self.assertRaises(installer.InstallError):
+                    installer.install_windows_core(Path(folder)/'core')
 
     def test_bad_checksum_does_not_publish_binary(self):
         payload=io.BytesIO()

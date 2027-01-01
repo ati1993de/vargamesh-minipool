@@ -23,7 +23,7 @@ def main():
             raise RuntimeError('Installer did not provide a node executable')
         proc=subprocess.run([str(binary),'-version'],text=True,capture_output=True,timeout=35)
         print((proc.stdout or proc.stderr)[:900])
-        if proc.returncode!=0:
+        if proc.returncode!=0 or CORE_VERSION not in (proc.stdout or proc.stderr):
             raise RuntimeError(f'Official VargaMesh Core {CORE_VERSION} failed to start ({proc.returncode}).')
 
 

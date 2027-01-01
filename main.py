@@ -307,7 +307,7 @@ def gui(runtime):
     first_run.pack(fill='x',pady=(0,10))
     auto_button=ttk.Button(first_run,text='ONE CLICK: Install VMESH Node & Start Pool',command=one_click)
     auto_button.pack(side='left',padx=(0,8))
-    ttk.Label(first_run,text='Windows x64 • Core v0.2.0 • 1% VMESH fee',style='Hint.TLabel').pack(side='left')
+    ttk.Label(first_run,text=f'Windows x64 • verified Core {CORE_VERSION} • 1% VMESH fee',style='Hint.TLabel').pack(side='left')
     buttons=ttk.Frame(frame); buttons.pack(fill='x',pady=(8,10))
     ttk.Button(buttons,text='1. Start VargaMesh Node',command=start_node).pack(side='left',padx=(0,8))
     ttk.Button(buttons,text='2. Start SOLO Pool',command=start_pool).pack(side='left',padx=(0,8))

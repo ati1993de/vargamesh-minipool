@@ -4,7 +4,7 @@
 
 [![VMESH](https://img.shields.io/badge/VMESH-mainnet-38bcab)](https://vargamesh.com/) [![SHA256d](https://img.shields.io/badge/Mining-SHA--256d-blue)](https://vargamesh.com/mining.html) [![Fee](https://img.shields.io/badge/Developer%20fee-1%25-6b85ff)](#transparent-1-developer-fee) [![CI](https://github.com/ati1993de/vargamesh-minipool/actions/workflows/test.yml/badge.svg)](https://github.com/ati1993de/vargamesh-minipool/actions) [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-> **Release status: v0.3.1 developer preview (Windows GUI + Docker for Linux x86_64).** Offline serialization and mock-Stratum tests pass, and the GitHub Windows build checks the official VargaMesh Core download, checksum, and executable. An end-to-end, hardware-backed VMESH **mainnet accepted-block test has NOT been performed** for this release. Do not present this preview as audited or production-proven. Test with a dedicated synchronized node before production use. No guarantee of block rewards or profitability.
+> **Source version: v0.3.2 developer preview (Windows GUI + Docker for Linux x86_64).** Includes verified official Core v0.3.3 downloads, hardened template recovery, unique job commitments, exact effective-header duplicate checks and an isolated low-PoW native consensus test. This native fixture is a test-only modified regtest build, not a stock mainnet proof. The Windows build workflow verifies the downloaded official Core checksum and executable version. An end-to-end, hardware-backed VMESH **mainnet accepted-block test has NOT been performed** for this release. Do not present this preview as audited or production-proven. Test with a dedicated synchronized node before production use. No guarantee of block rewards or profitability.
 
 ## Why MiniPool?
 
@@ -21,7 +21,7 @@
 
 ## Linux Docker Compose (VMESH node included, no BTC, no npm)
 
-**Tested build:** GitHub Actions compiles a Docker image with pinned official VargaMesh Core v0.2.0 for Linux x86_64, launches the integrated Core + MiniPool container, and probes the live dashboard/status API. Docker stores blockchain and pool files in persistent volumes, runs without root, binds Core RPC to container loopback only, and keeps host Stratum/Dashboard local by default.
+**Docker build:** GitHub Actions compiles a Docker image with pinned official VargaMesh Core v0.3.3 for Linux x86_64, launches the integrated Core + MiniPool container, and probes the live dashboard/status API. Docker stores blockchain and pool files in persistent volumes, runs without root, binds Core RPC to container loopback only, and keeps host Stratum/Dashboard local by default.
 
 ```bash
 git clone https://github.com/ati1993de/vargamesh-minipool.git
@@ -56,18 +56,18 @@ For **Nginx Proxy Manager (NPM)**, use `compose.npm.yaml` with a shared external
 
 ## One-click quick start — Windows 10/11 (no manual node setup)
 
-[**Download current MiniPool v0.3.1 release (Windows + source)**](https://github.com/ati1993de/vargamesh-minipool/releases/tag/v0.3.1) · [**Deutsche Anleitung**](docs/README.de.md) · [**Release notes**](docs/RELEASE-v0.3.1.md)
+[**Download Windows releases and source**](https://github.com/ati1993de/vargamesh-minipool/releases) · [**Deutsche Anleitung**](docs/README.de.md) · [**v0.3.2 source notes**](docs/RELEASE-v0.3.2.md)
 
 
-**Recommended:** Download **VargaMesh-MiniPool-Windows-x64.zip** from the [official v0.3.1 GitHub Release](https://github.com/ati1993de/vargamesh-minipool/releases/tag/v0.3.1). Extract the ZIP completely and run **VargaMesh-MiniPool.exe**. The release also provides a separate SHA-256 checksum file. Alternatively, obtain the latest developer artifact from [GitHub Actions](https://github.com/ati1993de/vargamesh-minipool/actions/workflows/windows.yml), or use Python 3.10+ with **start-windows.bat**.
+**Recommended:** Download **VargaMesh-MiniPool-Windows-x64.zip** from the [official GitHub releases](https://github.com/ati1993de/vargamesh-minipool/releases) (check the version; v0.3.1 uses Core v0.2.0). Extract the ZIP completely and run **VargaMesh-MiniPool.exe**. The release also provides a separate SHA-256 checksum file. Alternatively, obtain the latest developer artifact from [GitHub Actions](https://github.com/ati1993de/vargamesh-minipool/actions/workflows/windows.yml), or use Python 3.10+ with **start-windows.bat**.
 
 1. Click **ONE CLICK: Install VMESH Node & Start Pool** in the Windows GUI.
-2. MiniPool downloads **official VargaMesh Core v0.2.0 (Windows x64)** from the official GitHub release, verifies the manifest and archive against two **pinned SHA-256 hashes**, and extracts the node into your user's Local AppData folder.
+2. MiniPool downloads **official VargaMesh Core v0.3.3 (Windows x64, v0.3.2 source)** from the official GitHub release, verifies the manifest and archive against two **pinned SHA-256 hashes**, and extracts the node into your user's Local AppData folder.
 3. It launches a dedicated **VargaMesh mainnet node** with authenticated loopback-only RPC, and shows synchronization status. The first blockchain download takes time.
 4. **Only after the VargaMesh node reports full synchronization**, MiniPool starts VMESH Stratum and opens the local dashboard.
 5. Paste a public **vm1... payout address** into the GUI and click **Copy Bitaxe settings**. Configure your SHA-256d miner using those credentials.
 
-No Bitcoin node or BTC wallet is required. No VMESH seed phrase or private key is ever requested. The node installer runs **only after an explicit click** and does not touch any existing VMESH installation. Manual advanced setup controls remain available.
+No Bitcoin node or BTC wallet is required. No VMESH seed phrase or private key is ever requested. The node installer runs **only after an explicit click** and does not touch any existing VMESH installation. Manual advanced setup controls remain available. Existing custom/previously selected node binaries are not silently replaced: stop the owned node, preserve its data directory, clear the binary selection and run the verified installer, or select a manually installed Core v0.3.3 binary.
 
 **Status:** Windows builds from main are developer previews, not production-audited releases. No hardware-confirmed mainnet block acceptance has been demonstrated yet. The Windows EXE is currently unsigned and may trigger SmartScreen. Do not expose Stratum/RPC to the public Internet.
 
@@ -158,7 +158,7 @@ Saved GUI configuration: `%APPDATA%\VargaMeshMiniPool\config.json` on Windows, o
 }
 ```
 
-The default `share_difficulty` is fixed at **1024**. Select a lower value for slower devices or higher for many fast ASICs. Automatic variable difficulty (VarDiff) and Stratum V2 are **not implemented** in v0.2.3.
+The default `share_difficulty` is fixed at **1024**. Select a lower value for slower devices or higher for many fast ASICs. Automatic variable difficulty (VarDiff) and Stratum V2 are **not implemented** in v0.3.2.
 
 ## Transparent 1% developer fee
 
@@ -183,23 +183,23 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the serialization and valid
 
 ### Verify the Windows release ZIP
 
-Download `VargaMesh-MiniPool-Windows-x64.zip` and `SHA256SUMS-MiniPool-Windows` from the same [v0.2.3 release](https://github.com/ati1993de/vargamesh-minipool/releases/tag/v0.3.1). In PowerShell, compare the `Get-FileHash -Algorithm SHA256` output of the ZIP with the first digest in the checksum file. The MiniPool Windows ZIP **does not bundle the node**: the separately downloaded official VargaMesh Core v0.2.0 archive is verified at installation time.
+Download `VargaMesh-MiniPool-Windows-x64.zip` and `SHA256SUMS-MiniPool-Windows` from the same [GitHub release](https://github.com/ati1993de/vargamesh-minipool/releases). In PowerShell, compare the `Get-FileHash -Algorithm SHA256` output of the ZIP with the first digest in the checksum file. The MiniPool Windows ZIP **does not bundle the node**: the separately downloaded official VargaMesh Core archive is verified at installation time. v0.3.2 source pins Core v0.3.3.
 
 ## Security and limitations
 
 - **Only run on a trusted LAN / firewalled host.** Stratum V1 is unencrypted and unauthenticated beyond payout-address validation. Do not expose Stratum on the public internet without a secure tunnel and independent review.
 - Keep VargaMesh RPC bound to `127.0.0.1`; never expose the node cookie, RPC port or node private keys.
-- The local dashboard is read-only and has no user accounts. It is deliberately bound to loopback.
+- The dashboard is read-only and has no user accounts; loopback is the default. Explicit public Docker mode changes exposure and publishes worker usernames/addresses; use authenticated HTTPS and restrict access. Host allowlisting is not authentication.
 - Windows GUI auto-downloads **official, version-pinned and checksum-verified VargaMesh Core** only after a user click. It does not modify the wallet or store private keys.
 - VMESH node must finish synchronization. Miner shares before sync are not valid work.
-- The pool uses fixed share difficulty and one active job per miner. Jobs are invalidated on template refresh. No historical share database, VarDiff, public API authorization, TLS or automatic network edge security yet.
+- The pool uses fixed share difficulty and one active job per miner. Jobs are invalidated on template refresh, have distinct synthetic parent commitments, and resume after node RPC recovery. An actual valid child-target candidate is submitted even if the configured share difficulty is more restrictive. No historical share database, VarDiff, public API authorization, TLS or automatic network edge security yet.
 - All users should independently verify coinbase payouts and accepted AuxPoW blocks on test infrastructure before mainnet production.
 
 ## Development and Windows EXE builds
 
 No external runtime dependencies: `python -m unittest discover -v` runs the stdlib unit tests and a fake-RPC Stratum integration test.
 
-The workflow [.github/workflows/windows.yml](.github/workflows/windows.yml) packages the Windows GUI with PyInstaller on Windows runners on each main update. The **v0.2.3 release** includes a tested Windows ZIP and published SHA-256 checksum file; source snapshots are provided automatically by GitHub. After future development commits, Actions artifacts may be newer than the tagged release. The EXE installs official Core on first run after an explicit click, rather than bundling it.
+The workflow [.github/workflows/windows.yml](.github/workflows/windows.yml) packages the Windows GUI with PyInstaller on Windows runners on each main update. Published Windows release ZIPs include a separate SHA-256 checksum file. Check the version and release notes; source snapshots are provided automatically by GitHub. After future development commits, Actions artifacts may be newer than the tagged release. The EXE installs official Core on first run after an explicit click, rather than bundling it.
 
 Repository SEO / topics suggestion: `vargamesh`, `vmesh`, `bitaxe`, `solo-mining`, `mining-pool`, `sha256d`, `asic-mining`, `stratum`, `auxpow`, `windows`, `bitcoin-mining-hardware`, `open-source`, `cryptocurrency`.
 
@@ -211,6 +211,8 @@ Repository SEO / topics suggestion: `vargamesh`, `vmesh`, `bitaxe`, `solo-mining
 - [VargaMesh Core (mainnet/testnet)](https://github.com/ati1993de/vargamesh-core)
 - [Technical mining / exchange integration docs](https://vargamesh.com/listing/)
 - [VMESH Mempool Explorer](https://mempool.vargamesh.com/)
+- [MiningHashPool VMESH SOLO](https://mininghashpool.com/pool/vmesh/) is a separate hosted alternative for miners who do not want to operate their own node. [Connection instructions](https://mininghashpool.com/connect/). Separate pool rules and endpoints apply; MiniPool never switches your miner automatically.
+- [BTC+VMESH hosted MergedSOLO](https://mergedsolo.vargamesh.com/) is a different dual-chain pool that may mine BTC and VMESH together. MiniPool mines VMESH only.
 - [Existing BTC+VMESH merged-mining project](https://github.com/ati1993de/vargamesh-ckpool-auxpow) (a **different** product)
 
 ## License and acknowledgement

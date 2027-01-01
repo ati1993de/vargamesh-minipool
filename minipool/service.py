@@ -22,6 +22,15 @@ LOG = logging.getLogger('minipool')
 class PoolState:
     def __init__(self, config):
         self.config = config
+        cfg=config['pool']
+        difficulty=cfg.get('share_difficulty',1024)
+        if type(difficulty) is not int or not 1<=difficulty<=2**24:
+            raise ValueError('Share difficulty must be an integer from 1 to 16777216')
+        maximum=cfg.get('max_connections',64)
+        if type(maximum) is not int or not 1<=maximum<=1024:
+            raise ValueError('max_connections must be an integer from 1 to 1024')
+        if not 1<=float(cfg.get('refresh_seconds',12))<=300:
+            raise ValueError('refresh_seconds must be between 1 and 300')
         self.rpc = VMeshRPC(config['node']['cookie_path'], config['node'].get('rpc_port',29667))
         self.lock = threading.RLock()
         self.template = None
@@ -85,18 +94,21 @@ class PoolState:
                 chain_status=self.rpc.call('getblockchaininfo')
                 with self.lock:self.chain_status=chain_status
                 g=self.rpc.template()
-                key=(g['previousblockhash'],g['curtime'],g['coinbasevalue'],len(g['transactions']))
+                # Include actual template identity, not merely transaction count.
+                key=(g['previousblockhash'],g['height'],g['version'],g['curtime'],g.get('mintime'),g['bits'],g['target'],g['coinbasevalue'],g['default_witness_commitment'],tuple(sorted(g.get('coinbaseaux',{}).items())),tuple((x['txid'],x.get('hash'),x['data']) for x in g['transactions']))
                 # Validate chain semantics BEFORE distributing work.
-                from .crypto import CHAIN_ID
+                from .crypto import CHAIN_ID, DEV_FEE_ADDRESS
                 if g.get('auxpow') is not True or g.get('auxpow_chainid') != CHAIN_ID:
                     raise RuntimeError('Wrong chain or AuxPoW support missing')
                 if g.get('auxpow_childnonce') != CHAIN_ID:
                     raise RuntimeError('Wrong VMESH child nonce')
+                # Fail closed before exposing readiness if the node returns invalid child work.
+                make_child_work(g,DEV_FEE_ADDRESS)
                 network_info=self.rpc.call('getnetworkinfo')
                 with self.lock:
                     self.node_error = ''
                     self.node_info = network_info
-                    if key != last_key:
+                    if self.template is None or key != last_key:
                         self.template=g
                         last_key=key
                         clients=list(self.connected)
@@ -118,6 +130,7 @@ class PoolState:
         port=int(cfg.get('stratum_port',3938))
         self.server=StratumTCP((address,port),MinerHandler)
         self.server.pool=self
+        self.server.slots=threading.BoundedSemaphore(cfg.get('max_connections',64))
         self.server_thread=threading.Thread(target=self.server.serve_forever,name='Stratum',daemon=True)
         self.server_thread.start()
         self.scheduler=threading.Thread(target=self.refresh_loop,name='VMESH-template',daemon=True)
@@ -141,9 +154,22 @@ class StratumTCP(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads=True
     request_queue_size=64
 
-    def verify_request(self, request, client_address):
-        with self.pool.lock:
-            return len(self.pool.connected) < int(self.pool.config['pool'].get('max_connections',64))
+    def process_request(self, request, client_address):
+        # Reserve a slot synchronously before spawning the handler thread.
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request,client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self,request,client_address):
+        try:
+            super().process_request_thread(request,client_address)
+        finally:
+            self.slots.release()
 
 class MinerHandler(socketserver.BaseRequestHandler):
     def setup(self):
@@ -302,10 +328,9 @@ class MinerHandler(socketserver.BaseRequestHandler):
             with self.job_lock:
                 job=self.jobs.get(jobid)
                 if not job: raise ValueError('Unknown/stale job')
-                # A different rolled nVersion is distinct share work, not a duplicate.
-                key=(jobid,ex2.lower(),ts.lower(),nonce_s.lower(),version_bits)
-                if version_bits is not None:
-                    version=(job.parent_version & ~self.version_rolling_mask) | version_bits
+                # Deduplicate the effective header, not how the client encoded version bits.
+                version=job.parent_version if version_bits is None else (job.parent_version & ~self.version_rolling_mask) | version_bits
+                key=(jobid,extra,ntime,nonce,version)
                 # Reject repeats only if this share previously PASSED PoW; never
                 # remember a low-diff share as a valid duplicate.
                 if key in self.duplicates: raise ValueError('Duplicate share')
@@ -318,7 +343,9 @@ class MinerHandler(socketserver.BaseRequestHandler):
             header, rawblock=parent_candidate(job,extra,ntime,nonce,version=version)
             hash_num=int.from_bytes(__import__('hashlib').sha256(__import__('hashlib').sha256(header).digest()).digest(),'little')
             target=min((DIFF1 // self.difficulty),2**256-1)
-            if hash_num > target:
+            # Any valid native block candidate must be preserved even if the configured
+            # share difficulty is temporarily stricter than the child target.
+            if hash_num > target and hash_num > job.work.target:
                 # Record a clear mismatch diagnosis without treating invalid work
                 # as an accepted/duplicate share. Rejected work may be retried.
                 actual_diff = DIFF1 / hash_num
@@ -335,16 +362,19 @@ class MinerHandler(socketserver.BaseRequestHandler):
                 self.pool.accepted+=1
                 self.pool.best_share=max(self.pool.best_share,min(diff,1e30))
                 self.pool.share_events.append((now,self.difficulty))
-            self.respond(id,True,None)
+            # A disconnected miner must not prevent submitting an otherwise valid block.
             if hash_num <= job.work.target:
                 self.pool.log(f'BLOCK CANDIDATE {job.work.height} from {self.worker}')
                 self.block_candidate(job,rawblock)
+            self.respond(id,True,None)
         except (ValueError,TypeError,KeyError) as e:
             self.rejected+=1
             with self.pool.lock:self.pool.rejected+=1
             if self.rejected<=4 or self.rejected%50==0:
                 self.pool.log(f'Share rejected for {self.worker or self.client_address[0]}: {str(e)[:130]}','warning')
             self.respond(id,False,[23,str(e)[:100],None])
+        except OSError:
+            return  # The connection closed; a verified candidate was already submitted.
         except Exception as e:
             self.pool.log('Share processing failure: '+str(e)[:150],'error')
             self.respond(id,False,[20,'Internal share verification error',None])
