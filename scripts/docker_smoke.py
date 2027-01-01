@@ -17,6 +17,8 @@ def run():
             assert obj["fee_percent"]==1
             assert obj["network"]=="mainnet"
             assert obj["blocks"]>=0
+            # Require successful actual native RPC, not just HTTP while cookie is missing.
+            assert type(obj.get("sync_blocks")) is int and type(obj.get("sync_headers")) is int
             print("Docker integration smoke passed:",{
                 "name":obj["name"],"mode":obj["mode"],
                 "fee":obj["fee_percent"],"sync_progress":obj.get("sync_progress"),

@@ -116,7 +116,7 @@ class ASICCoinbaseTests(unittest.TestCase):
             for nonce in range(50):
                 _,header=self.independent_miner_header(notify,en1,en2,
                                                int(notify[5],16),nonce)
-                if int.from_bytes(dsha(header),'little')>svc.DIFF1//1024:break
+                if int.from_bytes(dsha(header),'little')>max(svc.DIFF1//1024,compact_target(notify[6])):break
             else:self.fail('Could not find low-diff nonce')
             p=[DEV_FEE_ADDRESS+'.bitaxe01',notify[0],
                   en2.hex(),notify[7],f'{nonce:08x}']

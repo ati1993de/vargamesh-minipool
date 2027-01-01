@@ -8,10 +8,10 @@ import tarfile
 import tempfile
 import urllib.request
 
-VERSION="v0.2.0"
-ARCHIVE="vargamesh-core-0.2.0-linux-x86_64.tar.gz"
-ARCHIVE_SHA256="d24087cf3dd73d6f113076fd751446041a08aaa2820bb9d409f5e4ea3696dd72"
-MANIFEST_SHA256="f84414804092f6b89642bd52381f77eb53589a3cdf23e00df4a9344803f234dd"
+VERSION="v0.3.3"
+ARCHIVE="vargamesh-core-0.3.3-linux-x86_64.tar.gz"
+ARCHIVE_SHA256="d9a541356d90fa4ae9ad135d9a27704395be41adcad4f745009877a3bc50badb"
+MANIFEST_SHA256="5121013860403313b96172e425b08eea2f542701f345dca7d9ceab7bed241ee8"
 BASE_URL=f"https://github.com/ati1993de/vargamesh-core/releases/download/{VERSION}/"
 MAX_DOWNLOAD=120*1024*1024
 MAX_UNPACKED=480*1024*1024
@@ -76,6 +76,13 @@ def extract_core(archive,dest):
                 if p.name in ("vargameshd","vargamesh-cli"):
                     if p.name in found:raise CoreInstallError("Duplicate executable")
                     found[p.name]=m
+        # Redistributing the official Core executable requires its license notice.
+        notices=[m for m in members if m.isfile() and PurePosixPath(m.name).name=="COPYING"]
+        if len(notices)>1:raise CoreInstallError("Duplicate Core license notice")
+        if notices:
+            src=tf.extractfile(notices[0])
+            if src is None:raise CoreInstallError("Cannot read Core license")
+            with src,(dest/"COPYING").open("wb") as out:shutil.copyfileobj(src,out)
         if "vargameshd" not in found:raise CoreInstallError("Core archive has no vargameshd")
         bindir=dest/"bin"
         bindir.mkdir(parents=True,exist_ok=True)

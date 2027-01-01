@@ -47,6 +47,13 @@ def scriptnum(n: int) -> bytes:
     return bytes(b)
 
 
+def coinbase_height(n: int) -> bytes:
+    # Core's CScript() << height uses OP_1..OP_16 at tiny heights.
+    if n == 0: return b'\x00'
+    if 1 <= n <= 16: return bytes([0x50 + n])
+    return push(scriptnum(n))
+
+
 def bech32_polymod(v):
     g = (0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
     chk = 1
@@ -59,7 +66,7 @@ def bech32_polymod(v):
 
 
 def bech32_script(addr: str) -> bytes:
-    if not isinstance(addr, str) or len(addr) > 90 or addr.lower() != addr or not addr.startswith('vm1'):
+    if not isinstance(addr, str) or len(addr) > 90 or addr.lower() != addr or not addr.startswith('vm1') or addr.rfind('1') != 2:
         raise ValueError('expected lowercase VMESH mainnet vm1... address')
     pos = addr.rfind('1')
     try: data = [ALPHABET.index(x) for x in addr[pos+1:]]
@@ -136,7 +143,7 @@ def make_child_work(g: dict, payout: str) -> ChildWork:
     if not isinstance(g.get('transactions'), list): raise ValueError('missing transactions')
     if not g.get('default_witness_commitment'): raise ValueError('missing SegWit witness commitment')
     miner_value, fee = payout_split(g['coinbasevalue'])
-    child_sig = push(scriptnum(height)) + b''.join(bytes.fromhex(v) for v in g.get('coinbaseaux', {}).values()) + push(b'/VMESH MiniPool/')
+    child_sig = coinbase_height(height) + b''.join(bytes.fromhex(v) for v in g.get('coinbaseaux', {}).values()) + push(b'/VMESH MiniPool/')
     if not 2 <= len(child_sig) <= 100: raise ValueError('invalid VMESH coinbase script')
     vin = (b'\x01' + b'\x00'*32 + b'\xff'*4 + varint(len(child_sig)) + child_sig + b'\xff'*4)
     witness = bytes.fromhex(g['default_witness_commitment'])
@@ -188,7 +195,9 @@ def parent_job(work: ChildWork, extranonce1: bytes, job_id: str, extranonce2_siz
     # beginning of the synthetic parent scriptSig. This is the VMESH child
     # height for display compatibility, NOT a Bitcoin blockchain height.
     # Keep both Stratum extranonces outside coinb1; the ASIC inserts them.
-    prefix = push(scriptnum(work.height)) + b'/VMESH/'
+    # Unique job commitment prevents identical work replay on a refreshed/recovered job.
+    job_tag = hashlib.sha256(job_id.encode('utf-8')).hexdigest()[:16].encode('ascii')
+    prefix = push(scriptnum(work.height)) + b'/VMESH/' + job_tag
     suffix = MAGIC + bytes.fromhex(work.child_hash) + struct.pack('<II', 1, 0)
     sig_len = len(prefix) + len(extranonce1) + extranonce2_size + len(suffix)
     if sig_len > 100: raise ValueError('parent scriptSig too long')

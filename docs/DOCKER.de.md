@@ -2,7 +2,7 @@
 
 Dieses Open-Source-Projekt enthält die **eigene VargaMesh-Mainnet-Node, Stratum V1 für Bitaxe/ASICs und ein responsives Mining-Dashboard**. Keine Bitcoin-Node, keine BTC-Auszahlungen, keine Docker-Börse, kein Node.js/npm erforderlich.
 
-**Linux x86_64 / amd64**. Offizieller VargaMesh-Core v0.2.0 ist bei der Image-Erstellung fest auf die offizielle GitHub-Release-Datei und auf zwei SHA-256-Prüfsummen gepinnt. Die Blockchain wird beim ersten Start synchronisiert; das dauert je nach Netzwerk und Festplatte. **Kein Test eines tatsächlich akzeptierten ASIC-Mainnet-Blocks abgeschlossen.** Vorsicht bei produktivem Einsatz.
+**Linux x86_64 / amd64**. Offizieller VargaMesh-Core v0.3.3 ist bei der Image-Erstellung fest auf die offizielle GitHub-Release-Datei und auf zwei SHA-256-Prüfsummen gepinnt. Die Blockchain wird beim ersten Start synchronisiert; das dauert je nach Netzwerk und Festplatte. **Kein Test eines tatsächlich akzeptierten ASIC-Mainnet-Blocks abgeschlossen.** Vorsicht bei produktivem Einsatz.
 
 ## Voraussetzungen
 

@@ -7,11 +7,17 @@ import urllib.request
 class RPCError(RuntimeError):
     pass
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RPCError("Local VMESH RPC redirect refused")
+
 class VMeshRPC:
     def __init__(self, cookie_path, port=29667, timeout=12):
         self.cookie_path = pathlib.Path(cookie_path).expanduser()
         self.port = int(port)
         self.timeout = timeout
+        # Never route a cookie-authenticated local RPC through an environment proxy.
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         if not 1 <= self.port <= 65535: raise ValueError('invalid RPC port')
 
     def call(self, method, *params):
@@ -22,7 +28,7 @@ class VMeshRPC:
             req = urllib.request.Request(f'http://127.0.0.1:{self.port}/', data=payload,
                 headers={'Content-Type':'application/json', 'Authorization':'Basic '+base64.b64encode(auth.encode()).decode()})
             try:
-                with urllib.request.urlopen(req,timeout=self.timeout) as response:
+                with self.opener.open(req,timeout=self.timeout) as response:
                     obj = json.load(response)
             except urllib.error.HTTPError as err:
                 # Bitcoin Core may return a JSON-RPC error with HTTP 500.

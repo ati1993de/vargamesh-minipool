@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — developer preview
+
+- Pin official VargaMesh Core v0.3.3 Windows/Linux with verified manifest and archive checksums.
+- Fix RPC outage recovery, canonical job/duplicate handling, native child-target prioritization, connection admission and local RPC proxy/redirect isolation.
+- Correct BIP34 minimal small-height serialization; verified isolated native low-PoW regtest Stratum-to-accepted-block and exact unchanged 99/1 payout. No mainnet block claim.
+- Update bilingual docs and link to separately hosted MiningHashPool VMESH SOLO and BTC+VMESH MergedSOLO.
+
+
 ## 0.3.1 — 2026-10-17
 
 Opt-in public Docker deployment for Linux VPS with explicit port bindings and complete English instructions.
@@ -68,8 +76,6 @@ Bitaxe / AxeOS Stratum V1 BIP310 compatibility fix.
 - Updated Windows EXE release with checksum and source tag.
 
 **Scope:** Developer preview. Not yet validated with an actual hardware-mined VMESH mainnet block. Do not expose Stratum to public internet without hardening.
-
-# Changelog
 
 ## 0.2.0 — 2026-10-17
 

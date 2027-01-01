@@ -39,15 +39,21 @@ class StratumTests(unittest.TestCase):
                         b+=s.recv(1)
                     return json.loads(b)
                 send({'id':1,'method':'mining.subscribe','params':[]})
-                reply=read();self.assertEqual(reply['id'],1);self.assertEqual(len(reply['result'][1]),8)
+                reply=read();self.assertEqual(reply['id'],1);self.assertEqual(len(reply['result'][1]),8);sub_nonce=reply['result'][1]
                 send({'id':2,'method':'mining.authorize','params':[DEV_FEE_ADDRESS+'.bitaxe','x']})
                 reply=read();self.assertTrue(reply['result'])
                 diff=read();self.assertEqual(diff['method'],'mining.set_difficulty')
                 job=read();self.assertEqual(job['method'],'mining.notify')
                 self.assertEqual(job['params'][6],sample_gbt()['bits'])
                 self.assertIn('fabe6d6d',job['params'][3])
-                send({'id':3,'method':'mining.submit','params':[DEV_FEE_ADDRESS+'.bitaxe',job['params'][0],
-                     '00000001',job['params'][7],'00000001']})
+                n=job['params']
+                coinbase=bytes.fromhex(n[2]+sub_nonce+'00000001'+n[3])
+                for nonce in range(100):
+                    header=struct.pack('<I',int(n[5],16))+bytes(32)+dsha(coinbase)+struct.pack('<III',int(n[7],16),int(n[6],16),nonce)
+                    if int.from_bytes(dsha(header),'little')>compact_target(n[6]):break
+                else:self.fail('mock noncandidate not found')
+                send({'id':3,'method':'mining.submit','params':[DEV_FEE_ADDRESS+'.bitaxe',n[0],
+                     '00000001',n[7],f'{nonce:08x}']})
                 reply=read();self.assertFalse(reply['result']);self.assertEqual(reply['id'],3)
         finally:pool.close()
 
