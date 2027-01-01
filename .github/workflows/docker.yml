@@ -1,6 +1,8 @@
 name: Linux Docker Build
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     tags: ['v*']
@@ -35,18 +37,21 @@ jobs:
           load: ${{ !startsWith(github.ref, 'refs/tags/v') }}
           tags: |
             ghcr.io/ati1993de/vargamesh-minipool:latest
-            ghcr.io/ati1993de/vargamesh-minipool:${{ github.ref_name }}
-      - name: Container startup and dashboard smoke test (main)
-        if: github.ref == 'refs/heads/main'
+            ghcr.io/ati1993de/vargamesh-minipool:${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.sha }}
+      - name: Container startup and dashboard smoke test (isolated)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: |
-          docker compose up -d --no-build
-          python scripts/docker_smoke.py
-      - name: Show container logs and stop smoke stack
-        if: always() && github.ref == 'refs/heads/main'
-        run: |
-          docker compose ps || true
-          docker compose logs --tail=80 || true
-          docker compose down || true
+          docker run --rm --network none --entrypoint /bin/sh ghcr.io/ati1993de/vargamesh-minipool:latest -c '
+            set -e
+            /opt/vmesh/bin/vargameshd -version
+            test -s /opt/vmesh/COPYING
+            python3 main.py --docker &
+            p=$!
+            trap "kill -TERM $p 2>/dev/null || true; wait $p || true" EXIT
+            python3 scripts/docker_smoke.py
+            kill -TERM "$p"
+            wait "$p"
+          '
       - name: Validate Compose configuration
         run: |
           docker compose -f compose.yaml config --quiet
