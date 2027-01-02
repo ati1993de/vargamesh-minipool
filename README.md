@@ -6,6 +6,8 @@
 
 > **Source version: v0.3.2 developer preview (Windows GUI + Docker for Linux x86_64).** Includes verified official Core v0.3.3 downloads, hardened template recovery, unique job commitments, exact effective-header duplicate checks and an isolated low-PoW native consensus test. This native fixture is a test-only modified regtest build, not a stock mainnet proof. The Windows build workflow verifies the downloaded official Core checksum and executable version. An end-to-end, hardware-backed VMESH **mainnet accepted-block test has NOT been performed** for this release. Do not present this preview as audited or production-proven. Test with a dedicated synchronized node before production use. No guarantee of block rewards or profitability.
 
+**Miningcore developers:** [Standalone VMESH PPLNS integration guide](docs/MININGCORE-VMESH-PPLNS.md) explains native AuxPoW RPCs, synthetic parent jobs and wallet-based PPLNS accounting without a BTC node. This is developer guidance, not an existing Miningcore adapter.
+
 ## Why MiniPool?
 
 - **VMESH only** — native VMESH coins and wallets, not an ERC-20 token.
